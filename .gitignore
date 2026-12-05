@@ -50,3 +50,7 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Hugging Face Space build output and sample videos (uploaded to HF, not git)
+dist/
+deploy/hf_space/examples/*.mp4

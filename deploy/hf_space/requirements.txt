@@ -1,0 +1,30 @@
+# Hugging Face Space (free CPU) - installed on top of the Gradio SDK image.
+# Do not add gradio or spaces here; the SDK pins them.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# core
+pydantic>=2.7,<3
+pydantic-settings>=2.2
+typer>=0.12
+rich>=13.7
+pyyaml>=6.0
+python-dotenv>=1.0
+tenacity>=8.2
+numpy>=1.26
+soundfile>=0.12
+scipy>=1.11
+
+# speech (CPU)
+faster-whisper>=1.1.0
+ctranslate2>=4.5
+onnxruntime>=1.17
+webrtcvad-wheels
+torch==2.5.1          # CPU wheel; needed by Silero VAD and Demucs
+torchaudio==2.5.1
+
+# background music preservation (optional checkbox in the UI)
+demucs>=4.0
+
+# translation + TTS
+google-genai>=0.3
+vieneu                # torch-free on CPU, runs on ONNX Runtime
