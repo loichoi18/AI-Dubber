@@ -21,6 +21,7 @@ Các file liên quan:
 | `deploy/hf_space/README.md` | Thông tin Space (tiêu đề, phiên bản Gradio, Python) |
 | `scripts/make_space_sample.py` | Render video mẫu trên máy bạn |
 | `scripts/build_space.py` | Gộp mọi thứ vào `dist/hf_space/` để upload |
+| `scripts/deploy_space.py` | Build + tạo Space + đặt secret + upload, chỉ dùng `python.exe` |
 
 ---
 
@@ -32,12 +33,13 @@ Các file liên quan:
    không thể phát sinh hóa đơn. Dán key vào file `.env` trên máy.
 2. **Token Hugging Face có quyền ghi.** Vào https://huggingface.co/settings/tokens,
    tạo token loại **Write**.
-3. **Cài CLI của Hugging Face** (trong venv của project):
+3. **Cài thư viện Hugging Face** (trong venv của project):
    ```powershell
-   pip install -U huggingface_hub
-   hf auth login
+   python -m pip install -U huggingface_hub
    ```
-   Dán token Write vào khi được hỏi.
+   > Luôn dùng `python -m pip`, không gõ `pip` hay `hf` trực tiếp: Smart App
+   > Control của Windows chặn `pip.exe` và `hf.exe`, nhưng không chặn `python.exe`.
+   > Token sẽ được hỏi ở Bước 3.
 
 ## Bước 1. Render video mẫu trên máy
 
@@ -70,7 +72,7 @@ Mở file `_vi.mp4` ra xem. Nếu QC báo **FAIL** hoặc nghe chưa ổn, thử
 ```powershell
 python scripts/build_space.py
 cd dist\hf_space
-pip install gradio
+python -m pip install gradio
 python space_app.py
 ```
 
@@ -81,32 +83,27 @@ Xong thì `Ctrl+C` và `cd ..\..` để quay về thư mục project.
 ## Bước 3. Tạo Space và upload
 
 ```powershell
-python scripts/build_space.py
-hf repos create Loinhoi/ai-dubbing-en-vi --type space --sdk gradio --flavor cpu-basic
-hf upload Loinhoi/ai-dubbing-en-vi dist\hf_space . --type space
+python scripts/deploy_space.py --set-secret
 ```
 
-(Nếu lệnh `repos create` báo lỗi, tạo bằng giao diện web cũng được:
-https://huggingface.co/new-space, chọn SDK **Gradio**, phần cứng
-**CPU basic (free)**, rồi chạy lại lệnh `hf upload`.)
+Script này làm hết trong một lần: build `dist/hf_space`, tạo Space
+`Loinhoi/ai-dubbing-en-vi` (CPU free), copy `GEMINI_API_KEY` từ file `.env`
+vào Secrets của Space, rồi upload. Lần đầu nó sẽ hỏi HF token (dán vào, chữ
+không hiện ra là bình thường).
 
-## Bước 4. Thêm key vào Space
+## Bước 4. Kiểm tra key trên Space
 
-Vào trang Space → **Settings** → **Variables and secrets** → **New secret**:
-
-| Name | Value |
-|---|---|
-| `GEMINI_API_KEY` | key Gemini mới ở Bước 0 |
-
-Bấm **Restart Space** sau khi thêm. Tuyệt đối không đưa key vào file nào trong
-`dist/` hay `deploy/`.
+Nếu đã chạy `--set-secret` ở Bước 3 thì bỏ qua bước này. Muốn tự thêm bằng tay:
+trang Space → **Settings** → **Variables and secrets** → **New secret**, tên
+`GEMINI_API_KEY`, giá trị là key mới, rồi **Restart Space**. Tuyệt đối không
+đưa key vào file nào trong `dist/` hay `deploy/`.
 
 ## Bước 5. Chờ build và kiểm tra
 
 - Tab **Logs** của Space hiện quá trình build. Lần đầu mất khoảng 10-15 phút vì
-  phải cài torch, demucs, vieneu. Xem từ terminal cũng được:
+  phải cài torch, demucs, vieneu. Xem trạng thái từ terminal:
   ```powershell
-  hf spaces logs Loinhoi/ai-dubbing-en-vi --build --tail 50
+  python scripts/deploy_space.py --logs
   ```
 - Lần chạy thử đầu tiên sẽ chậm hơn vì Space phải tải model Whisper và VieNeu.
 - Kiểm tra: tab *Kết quả mẫu* phát được video, tab *Thử trực tiếp* lồng tiếng
@@ -126,8 +123,7 @@ Bấm **Restart Space** sau khi thêm. Tuyệt đối không đưa key vào file
 Mỗi lần sửa code hoặc thêm video mẫu:
 
 ```powershell
-python scripts/build_space.py
-hf upload Loinhoi/ai-dubbing-en-vi dist\hf_space . --type space
+python scripts/deploy_space.py
 ```
 
 ## Lỗi thường gặp
@@ -135,7 +131,8 @@ hf upload Loinhoi/ai-dubbing-en-vi dist\hf_space . --type space
 | Hiện tượng | Cách xử lý |
 |---|---|
 | "Space chưa có GEMINI_API_KEY" | Thiếu secret ở Bước 4, hoặc chưa Restart |
-| Build lỗi ở `torch` / `vieneu` | Chạy `hf spaces logs ... --build --tail 50`, gửi phần lỗi để sửa `requirements.txt` |
+| Build lỗi ở `torch` / `vieneu` | Mở tab Logs của Space, copy phần lỗi cuối gửi để sửa `requirements.txt` |
+| `pip.exe` / `hf.exe` bị chặn (Application Control) | Dùng `python -m pip ...` và `python scripts/deploy_space.py` |
 | Chạy quá lâu hoặc bị ngắt | Clip quá dài hoặc nhiều chữ, thử clip ngắn hơn |
 | Space "Sleeping" | Space miễn phí tự ngủ khi lâu không ai dùng, bấm vào là tự bật lại (mất 1-2 phút) |
 | QC FAIL ở tab live | Bình thường với cấu hình CPU nhẹ. Kết quả chuẩn nằm ở tab mẫu |

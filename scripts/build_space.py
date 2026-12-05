@@ -7,7 +7,7 @@ deploy/hf_space so the main project stays clean. This script merges the two.
 
 Usage:
     python scripts/build_space.py
-    hf upload <user>/<space> dist/hf_space . --type space
+    python scripts/deploy_space.py
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def main() -> int:
     if not any(p.name.endswith("_vi.mp4") for p in examples):
         print("Note: no sample videos yet. Run scripts/make_space_sample.py first "
               "if you want the 'Kết quả mẫu' tab filled in.")
-    print("\nNext:\n  hf upload <user>/<space> dist/hf_space . --type space")
+    print("\nNext:\n  python scripts/deploy_space.py")
     return 0
 
 
