@@ -1,0 +1,52 @@
+# Secrets — must never be committed
+.env
+*.pem
+*service-account*.json
+credentials*.json
+
+# Working directories and outputs
+work/
+outputs/
+models/
+cache/
+*.log
+run.jsonl
+
+# Generated test fixtures (rebuild with scripts/make_fixtures.py)
+tests/fixtures/*.mp4
+tests/fixtures/*.mov
+tests/fixtures/*.mkv
+tests/fixtures/*.webm
+tests/fixtures/*.m4v
+tests/fixtures/*.avi
+tests/fixtures/*.flv
+tests/fixtures/*.wmv
+tests/fixtures/*.mpg
+tests/fixtures/*.3gp
+tests/fixtures/*.ts
+tests/fixtures/*.m4a
+tests/fixtures/_lines/
+tests/fixtures/_*.wav
+
+# Media
+*.wav
+*.mp3
+!tests/fixtures/*.srt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

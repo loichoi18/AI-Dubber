@@ -1,0 +1,48 @@
+# Vietnamese voice pool.
+#
+# This file NARROWS and ANNOTATES the engine's live voice list; it does not
+# replace it. Vendor catalogues change, so the engine is always queried first
+# (`python -m app voices`) and ids that no longer exist are ignored.
+#
+# If none of the ids below exist on the active engine, the engine's full list
+# is used instead and a warning is logged.
+
+# ── Google Cloud TTS — Chirp 3 HD (vi-VN) ───────────────────────────────────
+# Pace control IS supported for Vietnamese, which is why Google is the default:
+# synthesis-time rate control is the cheapest timing lever available.
+# Pause control and custom pronunciation are NOT supported for vi-VN, so
+# numbers and abbreviations are expanded to words during translation instead.
+voices:
+  - id: vi-VN-Chirp3-HD-Aoede
+    gender: female
+    pitch_band: high
+  - id: vi-VN-Chirp3-HD-Kore
+    gender: female
+    pitch_band: mid
+  - id: vi-VN-Chirp3-HD-Leda
+    gender: female
+    pitch_band: low
+  - id: vi-VN-Chirp3-HD-Zephyr
+    gender: female
+    pitch_band: mid
+  - id: vi-VN-Chirp3-HD-Charon
+    gender: male
+    pitch_band: low
+  - id: vi-VN-Chirp3-HD-Puck
+    gender: male
+    pitch_band: mid
+  - id: vi-VN-Chirp3-HD-Fenrir
+    gender: male
+    pitch_band: high
+  - id: vi-VN-Chirp3-HD-Orus
+    gender: male
+    pitch_band: mid
+
+# ── espeak-ng offline fallback ──────────────────────────────────────────────
+# Robotic formant synthesis, NOT a production dubbing voice — but it is genuine
+# Vietnamese with real Northern, Central and Southern accents, so the pipeline
+# runs end to end with no API keys. These ids are built into the engine.
+#
+#   vi-north-f    vi-north-m
+#   vi-central-f  vi-central-m
+#   vi-south-f    vi-south-m

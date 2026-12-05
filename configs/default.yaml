@@ -1,0 +1,128 @@
+# AI Video Dubbing — default configuration
+# Every value here can be overridden by a CLI flag. Secrets never live in this
+# file; they come from environment variables (see .env.example).
+
+media:
+  output_format: mp4
+  analysis_sample_rate: 16000     # Whisper / Silero / pyannote all want 16 kHz
+  analysis_channels: 1
+  master_sample_rate: 48000       # separation, mixing, output
+  master_channels: 2
+  audio_codec: aac
+  audio_bitrate: 192k
+  allow_video_reencode: false     # default is -c:v copy — never re-encode
+  reencode_crf: 18
+  reencode_preset: medium
+  preserve_metadata: true
+  faststart: true
+
+separation:
+  mode: auto                      # auto | force | skip
+  engine: demucs
+  model: htdemucs                 # htdemucs_ft is 4x slower for +0.2 dB SDR
+  segment: 7                      # keeps Demucs under ~3 GB VRAM
+  device: auto
+  probe_window_s: 30.0
+  background_threshold: 0.10      # R below this → replace the whole track
+
+vad:
+  engine: silero                  # silero | webrtc | energy
+  fallback: webrtc
+  threshold: 0.5
+  min_speech_ms: 250
+  min_silence_ms: 300
+  speech_pad_ms: 100
+  webrtc_aggressiveness: 2
+
+asr:
+  engine: faster_whisper          # faster_whisper | transcript_file
+  model: large-v3                 # large-v3-turbo is faster, slightly weaker
+  compute_type: int8_float16      # ~2.9 GB VRAM — fits a 6 GB card
+  device: auto
+  language: en
+  beam_size: 5
+  vad_filter: true
+  condition_on_previous_text: false   # reduces hallucination loops
+  word_timestamps: true
+
+alignment:
+  enabled: true
+  engine: whisperx                # wav2vec2 forced alignment
+  device: auto
+
+diarization:
+  enabled: true
+  engine: pyannote                # pyannote | spectral
+  fallback: spectral
+  model: pyannote/speaker-diarization-3.1
+  device: auto
+  min_speakers: null              # hints materially improve accuracy
+  max_speakers: null
+
+translation:
+  provider: gemini                # gemini | anthropic | openai | passthrough
+  model: auto                     # "auto" probes for a current Flash-class model
+  window_size: 10                 # segments per request
+  window_stride: 7                # 3 segments of overlap for continuity
+  context_prepass: true           # synopsis, glossary, pronoun table
+  max_retries: 3
+  temperature: 0.3
+  target_language: vi
+
+tts:
+  # vieneu  — fully local, Apache 2.0, 48 kHz. No key, no limits, cannot be billed.
+  # gemini  — free tier on the Gemini Developer API; only needs GEMINI_API_KEY.
+  # google  — Cloud TTS Chirp 3 HD. Best pace control, but requires billing on file.
+  provider: vieneu                # vieneu | gemini | google | elevenlabs | espeak
+  fallback: vieneu
+  voices_file: configs/voices_vi.yaml
+  sample_rate: 24000
+  max_retries: 3
+  concurrency: 4
+  google_voice_prefix: "vi-VN-Chirp3-HD-"
+  elevenlabs_model: eleven_multilingual_v2
+  gemini_tts_model: ""            # blank → probe for an available TTS model
+  espeak_base_wpm: 150            # espeak-ng is slower on Windows; raise if lines overrun
+
+timing:
+  max_speed: 1.15                 # absolute hard cap on total speed change
+  min_speed: 0.85
+  max_pace: 1.10                  # preferred lever — TTS-side rate control
+  min_pace: 0.90
+  max_stretch: 1.10               # transparent post-hoc stretch
+  hard_stretch: 1.15
+  max_rewrites: 3
+  tolerance_s: 0.15
+  borrow_before_s: 0.30
+  borrow_after_s: 0.50
+  vi_syllable_rate: 4.30          # measured for VieNeu-TTS on this machine
+  vi_syllable_intercept: 0.262    # per-utterance onset/offset overhead
+  pause_allowance: 0.12
+  stretch_engine: rubberband      # rubberband (GPL) | atempo (permissive)
+  enable_split: true
+
+mixing:
+  target_lufs: -16.0              # web/streaming; use -23 for EBU broadcast
+  true_peak_db: -1.0
+  loudness_range: 11.0
+  background_gain_db: -3.0
+  duck_threshold: 0.05
+  duck_ratio: 6.0
+  duck_attack_ms: 20              # fast enough to duck before the first syllable
+  duck_release_ms: 400            # slow enough that music does not pump
+  dialogue_highpass_hz: 80
+  background_highpass_hz: 40
+  presence_eq_db: 2.0
+  compressor_threshold_db: -18.0
+  compressor_ratio: 3.0
+
+runtime:
+  # Keep this OUTSIDE any cloud-synced folder. Each hour of video generates
+  # several GB of intermediates; syncing those to OneDrive is slow and pointless.
+  work_dir: D:/ai-dubbing/work
+  keep_work: true
+  cleanup_stems: false
+  fully_local: false
+  commercial_safe: false
+  emit_subtitles: false
+  max_vram_gb: 6.0
