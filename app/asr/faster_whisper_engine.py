@@ -6,7 +6,11 @@ VRAM is released before alignment and diarization load their own models.
 """
 from __future__ import annotations
 
+import sys
+import types
 from pathlib import Path
+
+import numpy as np
 
 from app.asr.base import ASREngine, ASRResult, ASRSegment
 from app.config.settings import ASRConfig
@@ -19,6 +23,62 @@ from app.utils.gpu import release, resolve_device
 VRAM_BY_COMPUTE = {
     "float16": 4.6, "int8_float16": 3.0, "int8": 2.6, "float32": 9.0,
 }
+
+
+WHISPER_RATE = 16000
+
+
+def _stub_pyav() -> None:
+    """Stand in for PyAV when its DLLs cannot load.
+
+    faster-whisper imports `av` at package import, but only uses it to decode
+    file paths. Windows Smart App Control can block PyAV's bundled FFmpeg DLLs
+    ("An Application Control policy has blocked this file"). Since this engine
+    always passes decoded samples, a placeholder module is enough; touching it
+    raises a clear error instead of a DLL failure.
+    """
+    stub = types.ModuleType("av")
+
+    def _blocked(name: str):
+        raise ImportError(
+            f"PyAV is unavailable (av.{name}); pass decoded audio, not a path")
+
+    stub.__getattr__ = _blocked  # type: ignore[attr-defined]
+    for mod in [m for m in sys.modules if m == "av" or m.startswith("av.")
+                or m == "faster_whisper" or m.startswith("faster_whisper.")]:
+        del sys.modules[mod]
+    sys.modules["av"] = stub
+
+
+def _import_whisper_model():
+    try:
+        from faster_whisper import WhisperModel
+        return WhisperModel
+    except ImportError as e:
+        msg = str(e)
+        av_failed = (getattr(e, "name", "") or "").startswith("av") or \
+            "DLL load failed" in msg or "Application Control" in msg
+        if not av_failed:
+            raise
+        get_logger().warn(
+            "asr", "PyAV could not load (blocked DLL?) - decoding audio with "
+                   "soundfile instead")
+        _stub_pyav()
+        from faster_whisper import WhisperModel
+        return WhisperModel
+
+
+def _load_16k_mono(path: Path) -> np.ndarray:
+    """Decode to the 16 kHz mono float32 array Whisper expects."""
+    from app.audio.io import read
+    data, sr = read(path, mono=True, dtype="float32")
+    if sr != WHISPER_RATE:
+        from math import gcd
+
+        from scipy.signal import resample_poly
+        g = gcd(int(sr), WHISPER_RATE)
+        data = resample_poly(data, WHISPER_RATE // g, int(sr) // g)
+    return np.ascontiguousarray(data, dtype=np.float32)
 
 
 class FasterWhisperASR(ASREngine):
@@ -38,7 +98,7 @@ class FasterWhisperASR(ASREngine):
 
     def transcribe(self, audio_path: Path) -> ASRResult:
         try:
-            from faster_whisper import WhisperModel
+            WhisperModel = _import_whisper_model()
         except ImportError as e:
             raise EngineUnavailableError(
                 "faster-whisper is not installed",
@@ -66,8 +126,10 @@ class FasterWhisperASR(ASREngine):
                             "Run `python scripts/download_models.py` first."),
                 ) from e
 
+            # Decoded here rather than by faster-whisper, so PyAV is never needed.
+            audio = _load_16k_mono(audio_path)
             segments_iter, info = model.transcribe(
-                str(audio_path),
+                audio,
                 language=self.cfg.language or None,
                 beam_size=self.cfg.beam_size,
                 word_timestamps=self.cfg.word_timestamps,
