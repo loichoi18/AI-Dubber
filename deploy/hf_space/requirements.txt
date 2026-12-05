@@ -17,6 +17,7 @@ scipy>=1.11
 # speech (CPU)
 faster-whisper>=1.1.0
 ctranslate2>=4.5
+setuptools<81         # ctranslate2 imports pkg_resources
 onnxruntime>=1.17
 webrtcvad-wheels
 torch==2.5.1          # CPU wheel; needed by Silero VAD and Demucs

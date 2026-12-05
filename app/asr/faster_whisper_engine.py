@@ -101,11 +101,12 @@ class FasterWhisperASR(ASREngine):
             WhisperModel = _import_whisper_model()
         except ImportError as e:
             raise EngineUnavailableError(
-                "faster-whisper is not installed",
+                f"faster-whisper could not be imported: {e}",
                 stage="asr", component="faster_whisper",
-                action=("pip install faster-whisper. For GPU you also need "
-                        "CUDA 12 with cuDNN 9. To transcribe without a model, "
-                        "use --transcript to supply an existing SRT/VTT."),
+                action=("pip install faster-whisper. If the cause mentions "
+                        "pkg_resources: pip install \"setuptools<81\". For GPU "
+                        "you also need CUDA 12 with cuDNN 9. To transcribe "
+                        "without a model, use --transcript with an SRT/VTT."),
             ) from e
 
         log = get_logger()
