@@ -21,7 +21,7 @@ dependencies = [
   "tenacity>=8.2",
 
   # ── audio I/O and DSP ──
-  "numpy>=1.26,<2",          # <2 for torch / ctranslate2 ecosystem compatibility
+  "numpy>=1.26,<3",          # <2 for torch / ctranslate2 ecosystem compatibility
   "soundfile>=0.12",
   "scipy>=1.11",
 ]
