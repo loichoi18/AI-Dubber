@@ -8,8 +8,7 @@ checkpointing, structured errors and a quality report at every step.
 Each component was picked during a separate research phase (Phase 1). The
 reasoning behind the main choices is summarised in §2, §15 and §16.
 
-**Live demo:** Hugging Face Space (free CPU tier) - see [DEPLOY.md](DEPLOY.md)
-for how it is built and deployed.
+
 
 ---
 
