@@ -6,6 +6,7 @@ VRAM is released before alignment and diarization load their own models.
 """
 from __future__ import annotations
 
+import importlib.machinery
 import sys
 import types
 from pathlib import Path
@@ -38,6 +39,9 @@ def _stub_pyav() -> None:
     raises a clear error instead of a DLL failure.
     """
     stub = types.ModuleType("av")
+    # A real spec, so importlib.util.find_spec("av") (used by transformers)
+    # does not raise "av.__spec__ is None".
+    stub.__spec__ = importlib.machinery.ModuleSpec("av", loader=None)
 
     def _blocked(name: str):
         raise ImportError(
