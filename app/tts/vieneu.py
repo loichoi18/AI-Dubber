@@ -91,7 +91,13 @@ class VieNeuTTS(TTSEngine):
 
         log = get_logger()
         try:
-            self._engine = Vieneu()
+            # Prefer the torch-free ONNX backend: it runs fine on CPU and never
+            # collides with the torch/transformers versions WhisperX pins.
+            # Older builds have no `backend` argument, hence the fallback.
+            try:
+                self._engine = Vieneu(backend="onnx")
+            except TypeError:
+                self._engine = Vieneu()
         except Exception as e:
             raise EngineUnavailableError(
                 f"could not initialise VieNeu-TTS: {e}",

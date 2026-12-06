@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Dubber - English to Vietnamese video dubbing</title>
+<meta name="description" content="An end-to-end pipeline that dubs English video into Vietnamese, with speaker-aware pronouns, timing fitted to the original and the video stream left untouched.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #EDF1EF;     /* pale sage, the page */
+    --sheet: #FFFFFF;      /* script paper */
+    --ink: #17242C;        /* text */
+    --muted: #5A6770;      /* English source lines */
+    --vi: #0E7470;         /* Vietnamese lines */
+    --mark: #D3344C;       /* timing marks, used sparingly */
+    --rule: #C9D3CF;
+    --measure: 68ch;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    font-size: 1.0625rem; line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--vi); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* top bar */
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .brand { font-weight: 800; letter-spacing: -0.01em; }
+  .bar nav a { margin-left: 22px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .bar nav a:hover { color: var(--vi); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; padding: 48px 0 88px; }
+  h1 { font-size: clamp(2.2rem, 4.4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 22px; }
+  .lede { font-size: 1.1875rem; color: var(--muted); max-width: 46ch; margin: 0 0 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 13px 20px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+  .btn-main { background: var(--ink); color: #fff; }
+  .btn-main:hover { background: var(--vi); }
+  .btn-quiet { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .btn-quiet:hover { box-shadow: inset 0 0 0 2px var(--vi); color: var(--vi); }
+
+  /* the dub script: the one memorable thing */
+  .script { background: var(--sheet); border-radius: 18px; padding: 26px 28px 22px; box-shadow: 0 1px 0 var(--rule), 0 24px 48px -28px rgba(23,36,44,.35); }
+  .script-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; color: var(--muted); font-size: .875rem; }
+  .tc { color: var(--mark); font-weight: 700; }
+  .line-en { font-size: 1.25rem; color: var(--muted); margin: 0 0 6px; }
+  .line-vi { font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.2; font-weight: 700; color: var(--vi); letter-spacing: -0.015em; margin: 0 0 20px; min-height: 2.5em; }
+  .pair { font-size: .9375rem; color: var(--ink); margin: 0 0 18px; }
+  .pair strong { color: var(--vi); }
+  .who { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--rule); padding-top: 16px; }
+  .who button {
+    font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer;
+    border: 0; border-radius: 999px; padding: 7px 14px; background: var(--ground); color: var(--ink);
+  }
+  .who button[aria-pressed="true"] { background: var(--vi); color: #fff; }
+  .note { font-size: .875rem; color: var(--muted); margin: 14px 0 0; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--rule); }
+  h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 14px; font-weight: 800; }
+  .intro { max-width: var(--measure); color: var(--muted); margin: 0 0 36px; }
+
+  /* samples */
+  .sample { margin-bottom: 48px; }
+  .sample h3 { margin: 0 0 4px; font-size: 1.25rem; }
+  .credit { color: var(--muted); font-size: .875rem; margin: 0 0 16px; }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .players figure { margin: 0; }
+  .players video { width: 100%; max-height: 560px; background: var(--ink); border-radius: 12px; display: block; }
+  .players figcaption { font-size: .875rem; color: var(--muted); margin-top: 8px; }
+  .qc { display: flex; flex-wrap: wrap; gap: 28px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .qc li { font-size: .875rem; color: var(--muted); }
+  .qc b { display: block; font-size: 1.5rem; color: var(--ink); letter-spacing: -0.02em; }
+  .empty { background: var(--sheet); border-radius: 18px; padding: 32px; max-width: var(--measure); }
+  .empty p { margin: 0 0 18px; }
+
+  /* pipeline: a real sequence, so it is numbered */
+  .stages { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--rule); border-radius: 14px; overflow: hidden; }
+  .stages li { counter-increment: s; background: var(--sheet); padding: 20px 20px 22px; }
+  .stages li::before { content: counter(s); display: block; color: var(--mark); font-weight: 800; margin-bottom: 6px; }
+  .stages b { display: block; margin-bottom: 4px; }
+  .stages span { font-size: .9375rem; color: var(--muted); }
+
+  .decisions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 28px; }
+  .decisions h3 { font-size: 1.125rem; margin: 0 0 8px; }
+  .decisions p { margin: 0; color: var(--muted); }
+
+  .limits { max-width: var(--measure); padding-left: 1.1em; color: var(--muted); }
+  .limits li { margin-bottom: 8px; }
+
+  .links a { margin-left: 16px; }
+  footer { border-top: 1px solid var(--rule); padding: 32px 0 56px; color: var(--muted); font-size: .9375rem; }
+
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; gap: 36px; padding-bottom: 64px; }
+    .players { grid-template-columns: 1fr; }
+    .stages { grid-template-columns: 1fr 1fr; }
+    .decisions { grid-template-columns: 1fr; gap: 28px; }
+    .bar nav a:first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .line-vi.swap { animation: swap .35s ease-out; }
+    @keyframes swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <span class="brand">AI Dubber</span>
+    <nav>
+      <a href="#samples">Samples</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/loichoi18/AI-Dubber">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>English video in, natural Vietnamese dub out.</h1>
+      <p class="lede">An end-to-end pipeline that transcribes, translates and re-voices video, picking the right Vietnamese pronouns for who is speaking to whom, and fitting every line into the original timing.</p>
+      <div class="actions">
+        <a class="btn btn-main" href="https://colab.research.google.com/github/loichoi18/AI-Dubber/blob/main/notebooks/AI_Dubber_Colab.ipynb">Try it in Colab</a>
+        <a class="btn btn-quiet" href="https://github.com/loichoi18/AI-Dubber">Read the code</a>
+      </div>
+    </div>
+
+    <div class="script" aria-live="polite">
+      <div class="script-head"><span>Dub script, line 14</span><span class="tc">00:02:41.320</span></div>
+      <p class="line-en">“I told you not to touch it.”</p>
+      <p class="line-vi" id="vi">Anh đã bảo em đừng đụng vào rồi mà.</p>
+      <p class="pair" id="pair">Speaker A calls himself <strong>anh</strong> and the listener <strong>em</strong>.</p>
+      <div class="who" role="group" aria-label="Who is speaking to whom">
+        <button type="button" aria-pressed="true" data-i="0">Older brother to sister</button>
+        <button type="button" aria-pressed="false" data-i="1">Daughter to mother</button>
+        <button type="button" aria-pressed="false" data-i="2">Two classmates</button>
+      </div>
+      <p class="note">English has one “I” and one “you”. Vietnamese picks them from age, family role and closeness, so the pipeline infers a speaker-to-speaker table before translating.</p>
+    </div>
+  </div>
+</div>
+
+<section id="samples">
+  <div class="wrap">
+    <h2>Before and after</h2>
+    <p class="intro">Each clip runs through the full stack: faster-whisper large-v3, WhisperX alignment, Demucs to keep the background music, Gemini for translation and VieNeu-TTS for the Vietnamese voice. The numbers come from the pipeline's own quality report.</p>
+    <div id="sample-list"></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="intro">Eight stages, each writing a checkpoint, so a fix late in the chain (say, a pronoun) re-runs in seconds instead of re-transcribing the whole video.</p>
+    <ol class="stages">
+      <li><b>Ingest</b><span>ffprobe reads any container; audio split to 16 kHz and 48 kHz.</span></li>
+      <li><b>Separate</b><span>Demucs keeps music and effects when the clip has them.</span></li>
+      <li><b>Transcribe</b><span>Silero VAD, faster-whisper large-v3, word-level alignment.</span></li>
+      <li><b>Speakers</b><span>pyannote or spectral clustering labels who says each line.</span></li>
+      <li><b>Translate</b><span>Gemini with a glossary, scene summary and pronoun table.</span></li>
+      <li><b>Voice</b><span>A distinct VieNeu voice per speaker, matched on pitch.</span></li>
+      <li><b>Fit</b><span>Seven levers, cheapest first, squeeze each line into its slot.</span></li>
+      <li><b>Mix</b><span>Ducking, EBU R128 loudness, video copied bit for bit.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Three decisions that shape the output</h2>
+    <div class="decisions">
+      <div>
+        <h3>Pronouns are a table, not a guess per line</h3>
+        <p>The relationship between each pair of speakers is inferred once, written to an editable file and reused for every line, so a character never flips from “em” to “bạn” mid-scene.</p>
+      </div>
+      <div>
+        <h3>Fix timing in the text first</h3>
+        <p>Rewriting a line shorter costs nothing; stretching audio always costs quality. Time-stretching is the fourth lever, capped at 1.15×.</p>
+      </div>
+      <div>
+        <h3>Drift is ruled out by design</h3>
+        <p>Every line is placed at its own source timestamp instead of after the previous one, so a long line borrows silence rather than pushing the rest of the video late.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What it does not do yet</h2>
+    <ul class="limits">
+      <li>Lip movements are unchanged; this is audio dubbing.</li>
+      <li>Speaker labels get shaky on noisy, cinematic audio with overlapping speech.</li>
+      <li>Pronoun inference is a judgement call. The table can be reviewed and edited before the voice stage.</li>
+      <li>Emotion from the original performance only partly carries into the synthetic voice.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    Built by Ba Dung Luong, Bachelor of Artificial Intelligence at UTS.
+    <span class="links"><a href="https://github.com/loichoi18/AI-Dubber">Source on GitHub</a>
+    <a href="https://www.linkedin.com/in/badunsyd/">LinkedIn</a></span>
+  </footer>
+</div>
+
+<script>
+  // Same English line, three relationships, three Vietnamese renderings.
+  const variants = [
+    { vi: "Anh đã bảo em đừng đụng vào rồi mà.", pair: "Speaker A calls himself <strong>anh</strong> and the listener <strong>em</strong>." },
+    { vi: "Con đã nói mẹ đừng đụng vào rồi mà.", pair: "Speaker A calls herself <strong>con</strong> and the listener <strong>mẹ</strong>." },
+    { vi: "Tớ đã bảo cậu đừng đụng vào rồi mà.", pair: "Speaker A calls herself <strong>tớ</strong> and the listener <strong>cậu</strong>." },
+  ];
+  const vi = document.getElementById("vi"), pair = document.getElementById("pair");
+  document.querySelectorAll(".who button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".who button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      const v = variants[+btn.dataset.i];
+      vi.textContent = v.vi; pair.innerHTML = v.pair;
+      vi.classList.remove("swap"); void vi.offsetWidth; vi.classList.add("swap");
+    });
+  });
+
+  // Samples: docs/media/samples.json lists {name, title, credit}; files are
+  // <name>_en.mp4, <name>_vi.mp4 and <name>_qc.json next to it.
+  const list = document.getElementById("sample-list");
+  const colab = "https://colab.research.google.com/github/loichoi18/AI-Dubber/blob/main/notebooks/AI_Dubber_Colab.ipynb";
+  const pct = x => Math.round(x * 100) + "%";
+
+  function empty() {
+    list.innerHTML = `<div class="empty"><p>Sample clips are on their way. In the meantime you can dub your own 45-second clip on a free Colab GPU.</p>
+      <a class="btn btn-main" href="${colab}">Try it in Colab</a></div>`;
+  }
+
+  fetch("media/samples.json").then(r => r.ok ? r.json() : []).then(async samples => {
+    if (!samples.length) return empty();
+    for (const s of samples) {
+      let qc = null;
+      try { const r = await fetch(`media/${s.name}_qc.json`); if (r.ok) qc = await r.json(); } catch (e) {}
+      const el = document.createElement("article");
+      el.className = "sample";
+      el.innerHTML = `
+        <h3></h3><p class="credit"></p>
+        <div class="players">
+          <figure><video controls preload="metadata" src="media/${s.name}_en.mp4"></video><figcaption>Original, English</figcaption></figure>
+          <figure><video controls preload="metadata" src="media/${s.name}_vi.mp4"></video><figcaption>Dubbed, Vietnamese</figcaption></figure>
+        </div>
+        ${qc ? `<ul class="qc">
+          <li><b>${pct(qc.fit_rate)}</b>lines fitted to timing</li>
+          <li><b>${qc.total_segments}</b>lines</li>
+          <li><b>${qc.speakers}</b>${qc.speakers === 1 ? "speaker" : "speakers"}</li>
+          <li><b>${qc.mean_stretch.toFixed(2)}×</b>average stretch</li>
+          <li><b>${qc.cumulative_drift_s.toFixed(1)} s</b>timing drift</li>
+        </ul>` : ""}`;
+      el.querySelector("h3").textContent = s.title || s.name;
+      el.querySelector(".credit").textContent = s.credit || "";
+      list.appendChild(el);
+    }
+  }).catch(empty);
+</script>
+</body>
+</html>

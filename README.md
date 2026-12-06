@@ -8,7 +8,11 @@ checkpointing, structured errors and a quality report at every step.
 Each component was picked during a separate research phase (Phase 1). The
 reasoning behind the main choices is summarised in §2, §15 and §16.
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/loichoi18/AI-Dubber/blob/main/notebooks/AI_Dubber_Colab.ipynb)
 
+**Showcase page:** https://loichoi18.github.io/AI-Dubber/ (before/after samples and design notes)
+**Try it:** the Colab notebook runs the full pipeline on a free T4 GPU. You only
+need a free Gemini key. See [DEPLOY.md](DEPLOY.md) for how both are published.
 
 ---
 
@@ -508,9 +512,10 @@ licence. The generic-voice design avoids them.
 - [x] Full pipeline implemented, 130/130 tests passing on the target machine
 - [x] GPU ASR + alignment + VAD verified on RTX 4050
 - [x] Local VieNeu-TTS and free-tier Gemini TTS added; VieNeu rate calibrated
-- [ ] End-to-end run with real translation (Gemini) + VieNeu, target fit rate ≥ 95%
+- [x] End-to-end run with Gemini translation on a real clip (NASA Minute, 50 s): 11/11 lines fitted, zero drift
+- [ ] Same run with the VieNeu voice (blocked locally by Windows Smart App Control; runs in Colab)
 - [ ] pyannote diarization enabled (`HF_TOKEN`)
-- [ ] Demucs separation run on a real clip with music
+- [x] Demucs separation run on a real clip with music (background ratio 0.38, bed preserved)
 - [ ] Benchmark table (runtime, fit rate, QC verdict) on 2-3 real clips
 
 The last recorded end-to-end run (two-speaker fixture with music) used every
