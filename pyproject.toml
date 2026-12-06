@@ -33,7 +33,7 @@ speech = [
   "ctranslate2>=4.4",
   "setuptools<81",           # ctranslate2 still imports pkg_resources (removed in 81)
   "whisperx>=3.1",
-  "pyannote.audio>=3.1,<4",
+  "pyannote.audio>=3.1,<5",
   "torch>=2.2,<2.6",         # pinned: whisperx/ctranslate2 compatibility
   "torchaudio>=2.2,<2.6",
   "onnxruntime>=1.17",       # Silero VAD — 4-5x faster than the JIT model
