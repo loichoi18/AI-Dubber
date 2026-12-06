@@ -11,6 +11,7 @@ into deploy/hf_space/examples/:
 Usage:
     python scripts/make_space_sample.py clip.mp4 --name interview --max-seconds 60
     python scripts/make_space_sample.py clip.mp4 --name interview --start 30 --max-seconds 45 --min-speakers 2 --max-speakers 2
+    python scripts/make_space_sample.py clip.mp4 --name narration --tts gemini --min-speakers 1 --max-speakers 1
 """
 from __future__ import annotations
 
@@ -45,6 +46,10 @@ def main() -> int:
     ap.add_argument("--min-speakers", type=int)
     ap.add_argument("--max-speakers", type=int)
     ap.add_argument("--separation", default="auto", choices=["auto", "force", "skip"])
+    ap.add_argument("--tts", choices=["vieneu", "gemini", "google", "elevenlabs", "espeak"],
+                    help="override the TTS provider (gemini avoids local DLLs)")
+    ap.add_argument("--syllable-rate", type=float,
+                    help="Vietnamese syllables/second of the chosen voice")
     args = ap.parse_args()
 
     from app.config.settings import AppConfig, Secrets
@@ -62,6 +67,12 @@ def main() -> int:
     if args.min_speakers or args.max_speakers:
         overrides["diarization"] = {"min_speakers": args.min_speakers,
                                     "max_speakers": args.max_speakers}
+    if args.tts:
+        # Use the same engine as fallback so the run does not detour through
+        # VieNeu (whose DLLs Windows Smart App Control may block).
+        overrides["tts"] = {"provider": args.tts, "fallback": args.tts}
+    if args.syllable_rate:
+        overrides["timing"] = {"vi_syllable_rate": args.syllable_rate}
     cfg = AppConfig.load(None, overrides)
     pipeline = Pipeline(cfg, Secrets(), RunOptions(input_path=en, output_path=vi))
     _job, report, produced = pipeline.run()
@@ -78,6 +89,11 @@ def main() -> int:
         print("No output video was produced.")
         return 1
     print(f"\nSample ready:\n  {en}\n  {vi}\n  {qc_out}")
+    log_text = (pipeline.ck.root / "run.jsonl").read_text(encoding="utf-8") \
+        if (pipeline.ck.root / "run.jsonl").exists() else ""
+    if "falling back to TTS provider: espeak" in log_text:
+        print("\nWARNING: this sample used the robotic espeak voice. "
+              "Re-run with --tts gemini before showcasing it.")
     if report.verdict == "fail":
         print("\nQC verdict is FAIL - consider a different clip before showcasing it.")
     return 0
