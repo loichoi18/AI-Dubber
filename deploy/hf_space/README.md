@@ -34,4 +34,4 @@ This Space runs on the free CPU tier, so the live tab uses a lighter config
 45 seconds. The **Sample results** tab shows clips rendered with the full stack
 (large-v3, WhisperX, Demucs) on an RTX 4050 laptop.
 
-Source code: https://github.com/loichoi18
+Source code: https://github.com/loichoi18/AI-Dubber

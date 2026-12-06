@@ -158,7 +158,7 @@ INTRO = """
 Pipeline lồng tiếng tự động: **VAD → Whisper ASR → diarization → dịch theo ngữ cảnh
 (có bảng xưng hô theo cặp người nói) → VieNeu-TTS → khớp thời lượng 7 bước → mix EBU R128 → mux `-c:v copy`**.
 
-[GitHub](https://github.com/loichoi18) · Ba Dung Luong · UTS Bachelor of AI
+[GitHub](https://github.com/loichoi18/AI-Dubber) · Ba Dung Luong · UTS Bachelor of AI
 """
 
 LIVE_NOTE = f"""
