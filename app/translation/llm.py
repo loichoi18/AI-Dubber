@@ -89,9 +89,14 @@ class GeminiClient(LLMClient):
         self.model = self._resolve_model(cfg.model)
 
     def _resolve_model(self, requested: str) -> str:
-        """Pick a text model this key can reach. `auto` probes the live list."""
+        """Pick a text model this key can reach.
+
+        `auto` probes the live list, best model first. `auto-lite` prefers
+        Flash-Lite models, which carry larger free-tier daily quotas - the
+        right choice for a public demo sharing one key.
+        """
         log = get_logger()
-        if requested and requested != "auto":
+        if requested and requested not in ("auto", "auto-lite"):
             return requested
         try:
             available = {m.name.replace("models/", "")
@@ -102,7 +107,10 @@ class GeminiClient(LLMClient):
                 stage="translation", component="gemini",
                 action="Check GEMINI_API_KEY is valid and you have network access.",
             ) from e
-        for candidate in GEMINI_TEXT_CANDIDATES:
+        order = list(GEMINI_TEXT_CANDIDATES)
+        if requested == "auto-lite":
+            order.sort(key=lambda m: "lite" not in m)   # stable: lite first
+        for candidate in order:
             if candidate in available:
                 log.info("translation", f"auto-selected model: {candidate}")
                 return candidate
@@ -150,7 +158,7 @@ class AnthropicClient(LLMClient):
                 action="pip install anthropic",
             ) from e
         self._client = anthropic.Anthropic(api_key=key)
-        self.model = ANTHROPIC_DEFAULT if cfg.model in ("", "auto") else cfg.model
+        self.model = ANTHROPIC_DEFAULT if cfg.model in ("", "auto", "auto-lite") else cfg.model
 
     def complete(self, system: str, user: str, *, temperature: float = 0.3,
                  max_tokens: int = 8192) -> str:
@@ -177,7 +185,7 @@ class OpenAIClient(LLMClient):
                 action="pip install openai",
             ) from e
         self._client = OpenAI(api_key=key)
-        self.model = OPENAI_DEFAULT if cfg.model in ("", "auto") else cfg.model
+        self.model = OPENAI_DEFAULT if cfg.model in ("", "auto", "auto-lite") else cfg.model
 
     def complete(self, system: str, user: str, *, temperature: float = 0.3,
                  max_tokens: int = 8192) -> str:

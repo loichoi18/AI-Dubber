@@ -114,7 +114,13 @@ def dub(video: str | None, keep_music: bool, speakers: str,
     vi_srt = out.with_suffix(".vi.srt")
     en_srt = out.with_suffix(".en.srt")
     qc = _qc_markdown(report) + f"\n\nThời gian chạy: **{elapsed:.0f}s** cho {dur:.0f}s video."
-    files = [str(p) for p in (vi_srt, en_srt) if p.exists()]
+    qc_json = pipeline.ck.root / "14_qc_report.json"
+    if qc_json.exists():
+        qc_copy = work / f"{src.stem}_qc.json"
+        shutil.copy2(qc_json, qc_copy)
+    else:
+        qc_copy = None
+    files = [str(p) for p in (vi_srt, en_srt, qc_copy) if p and p.exists()]
     return str(produced), qc, _read(en_srt), _read(vi_srt), files
 
 
@@ -196,7 +202,7 @@ with gr.Blocks(title="AI Dubbing EN → VI") as demo:
         with gr.Row():
             en_txt = gr.Textbox(label="Phụ đề tiếng Anh (ASR)", lines=8)
             vi_txt = gr.Textbox(label="Phụ đề tiếng Việt (bản dịch)", lines=8)
-        srt_files = gr.File(label="Tải phụ đề .srt", file_count="multiple")
+        srt_files = gr.File(label="Tải phụ đề .srt và báo cáo QC", file_count="multiple")
 
         btn.click(dub, [inp, keep_music, speakers],
                   [out_video, qc_md, en_txt, vi_txt, srt_files],

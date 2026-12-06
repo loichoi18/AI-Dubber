@@ -64,7 +64,7 @@ diarization:
 
 translation:
   provider: gemini                # gemini | anthropic | openai | passthrough
-  model: auto                     # "auto" probes for a current Flash-class model
+  model: auto-lite                # Flash-Lite first: bigger free-tier daily quota
   window_size: 10                 # segments per request
   window_stride: 7                # 3 segments of overlap for continuity
   context_prepass: true           # synopsis, glossary, pronoun table

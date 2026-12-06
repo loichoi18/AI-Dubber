@@ -4,16 +4,16 @@
   "fitted_segments": 11,
   "failed_segments": 0,
   "fit_rate": 1.0,
-  "mean_stretch": 1.014230357778512,
-  "max_stretch": 1.0991819861431875,
+  "mean_stretch": 1.0090256431015598,
+  "max_stretch": 1.0612816122233932,
   "max_overflow_s": 0.0,
   "on_time_ratio": 0.18181818181818182,
   "cumulative_drift_s": 0.0,
   "total_speech_s": 42.97399999999999,
-  "speakers": 2,
+  "speakers": 1,
   "flag_counts": {
     "low_diarization_confidence": 11,
-    "meaning_dropped": 7,
+    "meaning_dropped": 8,
     "unaligned_words": 3
   },
   "problem_segments": [],
@@ -21,6 +21,6 @@
   "warnings": [
     "only 18.2% of segments start within 0.2s of the original",
     "11 segments: low-confidence speaker attribution",
-    "7 segments: nuance dropped during length fitting"
+    "8 segments: nuance dropped during length fitting"
   ]
 }
