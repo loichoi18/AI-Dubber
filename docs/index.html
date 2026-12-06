@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AI Dubber - English to Vietnamese video dubbing</title>
 <meta name="description" content="An end-to-end pipeline that dubs English video into Vietnamese, with speaker-aware pronouns, timing fitted to the original and the video stream left untouched.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,7 +236,9 @@
   // <name>_en.mp4, <name>_vi.mp4 and <name>_qc.json next to it.
   const list = document.getElementById("sample-list");
   const colab = "https://colab.research.google.com/github/loichoi18/AI-Dubber/blob/main/notebooks/AI_Dubber_Colab.ipynb";
-  const pct = x => Math.round(x * 100) + "%";
+  const pct = x => Math.round(Number(x) * 100) + "%";
+  const num = (x, d = 0) => Number.isFinite(Number(x)) ? Number(x).toFixed(d) : "-";
+  const safeName = n => /^[a-z0-9_-]{1,64}$/i.test(n || "") ? n : null;
 
   function empty() {
     list.innerHTML = `<div class="empty"><p>Sample clips are on their way. In the meantime you can dub your own 45-second clip on a free Colab GPU.</p>
@@ -244,6 +248,7 @@
   fetch("media/samples.json").then(r => r.ok ? r.json() : []).then(async samples => {
     if (!samples.length) return empty();
     for (const s of samples) {
+      if (!safeName(s.name)) continue;   // only plain file stems are allowed
       let qc = null;
       try { const r = await fetch(`media/${s.name}_qc.json`); if (r.ok) qc = await r.json(); } catch (e) {}
       const el = document.createElement("article");
@@ -256,10 +261,10 @@
         </div>
         ${qc ? `<ul class="qc">
           <li><b>${pct(qc.fit_rate)}</b>lines fitted to timing</li>
-          <li><b>${qc.total_segments}</b>lines</li>
-          <li><b>${qc.speakers}</b>${qc.speakers === 1 ? "speaker" : "speakers"}</li>
-          <li><b>${qc.mean_stretch.toFixed(2)}×</b>average stretch</li>
-          <li><b>${qc.cumulative_drift_s.toFixed(1)} s</b>timing drift</li>
+          <li><b>${num(qc.total_segments)}</b>lines</li>
+          <li><b>${num(qc.speakers)}</b>${Number(qc.speakers) === 1 ? "speaker" : "speakers"}</li>
+          <li><b>${num(qc.mean_stretch, 2)}×</b>average stretch</li>
+          <li><b>${num(qc.cumulative_drift_s, 1)} s</b>timing drift</li>
         </ul>` : ""}`;
       el.querySelector("h3").textContent = s.title || s.name;
       el.querySelector(".credit").textContent = s.credit || "";

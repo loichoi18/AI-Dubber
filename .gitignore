@@ -1,5 +1,11 @@
-# Secrets — must never be committed
+# Secrets - must never be committed
 .env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+.huggingface/
 *.pem
 *service-account*.json
 credentials*.json

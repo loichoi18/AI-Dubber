@@ -190,6 +190,7 @@ with gr.Blocks(title="AI Dubbing EN → VI") as demo:
         with gr.Row():
             with gr.Column():
                 inp = gr.Video(label="Video tiếng Anh", sources=["upload"])
+                # Size is capped at launch (max_file_size); type is checked by ffprobe.
                 keep_music = gr.Checkbox(
                     label="Giữ nhạc nền (chạy Demucs, chậm hơn khoảng 1-2 phút)",
                     value=False)
@@ -206,9 +207,10 @@ with gr.Blocks(title="AI Dubbing EN → VI") as demo:
 
         btn.click(dub, [inp, keep_music, speakers],
                   [out_video, qc_md, en_txt, vi_txt, srt_files],
-                  concurrency_limit=1)
+                  concurrency_limit=1,
+                  api_visibility="private")   # UI only: no scripted calls burning the key
 
 demo.queue(max_size=8)
 
 if __name__ == "__main__":
-    demo.launch(theme=gr.themes.Soft())
+    demo.launch(theme=gr.themes.Soft(), max_file_size="100mb")

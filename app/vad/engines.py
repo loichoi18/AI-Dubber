@@ -15,6 +15,8 @@ from app.core.errors import EngineUnavailableError
 from app.core.logging import get_logger
 from app.vad.base import SpeechRegion, VADEngine, VADResult
 
+SILERO_REPO = "snakers4/silero-vad:v6.3"
+
 
 class SileroVAD(VADEngine):
     """Silero VAD v5 — MIT, ~2 MB, sub-millisecond per 30 ms chunk on CPU.
@@ -42,7 +44,9 @@ class SileroVAD(VADEngine):
             ) from e
         try:
             self._model, self._utils = torch.hub.load(
-                repo_or_dir="snakers4/silero-vad", model="silero_vad",
+                # Pinned to a release tag: torch.hub runs the repo's hubconf.py,
+                # so tracking `master` would execute whatever lands there next.
+                repo_or_dir=SILERO_REPO, model="silero_vad",
                 force_reload=False, onnx=True, trust_repo=True,
             )
         except Exception as e:

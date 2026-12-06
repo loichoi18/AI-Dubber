@@ -1,0 +1,7 @@
+# gitleaks config: default rules, plus the fake keys used by the redaction tests.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials in the logging-redaction tests"
+paths = ['''tests/test_core\.py''']

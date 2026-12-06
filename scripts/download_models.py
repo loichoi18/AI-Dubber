@@ -123,7 +123,8 @@ def fetch_silero(cfg: AppConfig) -> bool:
         print(f"{WARN} torch is not installed — WebRTC VAD will be used instead")
         return False
     try:
-        torch.hub.load("snakers4/silero-vad", "silero_vad",
+        from app.vad.engines import SILERO_REPO
+        torch.hub.load(SILERO_REPO, "silero_vad",
                        force_reload=False, onnx=True, trust_repo=True)
         print(f"{OK} downloaded and loadable")
         return True
