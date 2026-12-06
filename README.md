@@ -11,6 +11,7 @@ reasoning behind the main choices is summarised in §2, §15 and §16.
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/loichoi18/AI-Dubber/blob/main/notebooks/AI_Dubber_Colab.ipynb)
 
 **Showcase page:** https://loichoi18.github.io/AI-Dubber/ (before/after samples and design notes)
+
 **Try it:** the Colab notebook runs the full pipeline on a free T4 GPU. You only
 need a free Gemini key. See [DEPLOY.md](DEPLOY.md) for how both are published.
 
