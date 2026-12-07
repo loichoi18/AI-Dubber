@@ -31,7 +31,7 @@ dependencies = [
 speech = [
   "faster-whisper>=1.1.0",
   "ctranslate2>=4.4",
-  "setuptools<81",           # ctranslate2 still imports pkg_resources (removed in 81)
+  "setuptools<85",           # ctranslate2 still imports pkg_resources (removed in 81)
   "whisperx>=3.1",
   "pyannote.audio>=3.1,<4",
   "torch>=2.2,<2.16",         # pinned: whisperx/ctranslate2 compatibility
