@@ -6,6 +6,20 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # These pins are deliberate: newer versions break the tested speech stack
+    # (torch 2.5 + cuDNN 9, WhisperX 3.3, transformers 4.49, pkg_resources for
+    # ctranslate2). See README "environment traps". Upgrade them together, by
+    # hand, after re-running the test suite and a real dub.
+    ignore:
+      - dependency-name: "torch"
+      - dependency-name: "torchaudio"
+      - dependency-name: "numpy"
+      - dependency-name: "setuptools"
+      - dependency-name: "transformers"
+      - dependency-name: "ctranslate2"
+      - dependency-name: "whisperx"
+      - dependency-name: "pyannote.audio"
+      - dependency-name: "pyannote-audio"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
